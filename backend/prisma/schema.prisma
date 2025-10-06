@@ -1,0 +1,48 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Student {
+  id          Int          @id @default(autoincrement())
+  name        String
+  roll        Int
+  classId     Int?
+  class       Class?       @relation(fields: [classId], references: [id], onDelete: SetNull)
+  attendances Attendance[]
+}
+
+model Teacher {
+  id      Int     @id @default(autoincrement())
+  name    String
+  classes Class[]
+}
+
+model Class {
+  id          Int          @id @default(autoincrement())
+  name        String
+  teacherId   Int?
+  teacher     Teacher?     @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  students    Student[]
+  attendances Attendance[]
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  studentId Int
+  classId   Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  username String  @unique
+  password String
+}
+
